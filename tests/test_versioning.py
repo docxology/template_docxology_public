@@ -1,0 +1,66 @@
+"""Tests for version consistency checks."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from template_docxology_public.versioning import (
+    changelog_versions,
+    check_versioning,
+    citation_version,
+    is_valid_version,
+    package_version,
+    pyproject_version,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_reference_repository_versions_are_consistent() -> None:
+    assert pyproject_version(ROOT) == "0.1.0"
+    assert citation_version(ROOT) == "0.1.0"
+    assert package_version(ROOT, "template_docxology_public") == ("template_docxology_public", "0.1.0")
+    assert changelog_versions(ROOT)[0] == "0.1.0"
+    result = check_versioning(ROOT)
+    assert result["ok"] is True
+    assert result["version"] == "0.1.0"
+
+
+def test_version_shapes() -> None:
+    for value in ("0.1.0", "1.2.3-rc.1", "2026.12.25", "2026.12.25.2"):
+        assert is_valid_version(value), value
+    for value in ("v0.1.0", "1.0", "2026-12-25", "", None):
+        assert not is_valid_version(value), value
+
+
+def test_package_version_mismatch_fails(repo_copy: Path) -> None:
+    init = repo_copy / "src" / "template_docxology_public" / "__init__.py"
+    init.write_text(init.read_text(encoding="utf-8").replace('__version__ = "0.1.0"', '__version__ = "0.2.0"'), encoding="utf-8")
+    result = check_versioning(repo_copy)
+    checks = {c["check"]: c for c in result["checks"]}
+    assert checks["versioning.package"]["status"] == "fail"
+    assert result["ok"] is False
+
+
+def test_citation_and_changelog_mismatch_fail(repo_copy: Path) -> None:
+    citation = repo_copy / "CITATION.cff"
+    citation.write_text(citation.read_text(encoding="utf-8").replace('version: "0.1.0"', 'version: "0.9.9"'), encoding="utf-8")
+    changelog = repo_copy / "CHANGELOG.md"
+    changelog.write_text(changelog.read_text(encoding="utf-8").replace("## [0.1.0]", "## [0.0.9]"), encoding="utf-8")
+    checks = {c["check"]: c for c in check_versioning(repo_copy)["checks"]}
+    assert checks["versioning.citation"]["status"] == "fail"
+    assert checks["versioning.changelog.latest"]["status"] == "fail"
+
+
+def test_invalid_version_format_fails(repo_copy: Path) -> None:
+    pyproject = repo_copy / "pyproject.toml"
+    pyproject.write_text(pyproject.read_text(encoding="utf-8").replace('version = "0.1.0"', 'version = "v0.1"'), encoding="utf-8")
+    checks = {c["check"]: c for c in check_versioning(repo_copy)["checks"]}
+    assert checks["versioning.format"]["status"] == "fail"
+
+
+def test_missing_unreleased_section_is_warning(repo_copy: Path) -> None:
+    changelog = repo_copy / "CHANGELOG.md"
+    changelog.write_text(changelog.read_text(encoding="utf-8").replace("## [Unreleased]\n", ""), encoding="utf-8")
+    checks = {c["check"]: c for c in check_versioning(repo_copy)["checks"]}
+    assert checks["versioning.changelog.unreleased"]["status"] == "warn"

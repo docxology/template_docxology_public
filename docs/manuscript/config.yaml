@@ -1,0 +1,24 @@
+paper:
+  title: "A Public-Repository Standard for the Composable docxology Fleet"
+  version: 0.1.0
+authors:
+  - name: Daniel Ari Friedman
+    orcid: 0000-0001-6232-9096
+    affiliation: Active Inference Institute
+keywords:
+  - docxology
+  - repository standard
+  - reproducible research
+  - manuscript rendering
+  - conformance
+publication:
+  journal: Public reference standard
+  visibility: public
+  license: Apache-2.0
+files:
+  - 00_abstract.md
+  - 01_introduction.md
+  - 02_standard.md
+  - 03_verification.md
+  - 04_adoption.md
+  - 99_references.md

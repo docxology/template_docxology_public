@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Local render output (regenerate with scripts/render_manuscript.py)
+output/
+
+# OS / editors
+.DS_Store
+*.swp

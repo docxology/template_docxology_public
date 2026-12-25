@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to `template_docxology_public` are recorded here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-25
+
+### Added
+
+- Initial public-repository standard for the docxology fleet, aligned with
+  `docxology/template`.
+- Conformance checker (`scripts/check_compliance.py`) covering required root
+  files, `docs/`, `docs/manuscript/`, `docs/api/`, tests, CI, versioning, and
+  README signals.
+- Manuscript validator and renderer (`scripts/render_manuscript.py`) for
+  `docs/manuscript/` with Markdown, HTML, and optional PDF output plus a
+  deterministic render manifest.
+- Version consistency checker (`scripts/check_versioning.py`) across
+  `pyproject.toml`, the package `__version__`, `CITATION.cff`, and
+  `CHANGELOG.md`.
+- API documentation generator (`scripts/build_api_docs.py`) writing
+  `docs/api/index.md`.
+- Example manuscript, guides, architecture and verification documentation,
+  repository standard, tests, and GitHub Actions CI workflow.

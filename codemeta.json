@@ -1,0 +1,20 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "template_docxology_public",
+  "description": "Reference public-repository standard for the docxology fleet: layout, docs, manuscript rendering, API docs, tests, versioning, CI, and conformance checks",
+  "version": "0.1.0",
+  "license": "https://spdx.org/licenses/Apache-2.0",
+  "codeRepository": "https://github.com/docxology/template_docxology_public",
+  "issueTracker": "https://github.com/docxology/template_docxology_public/issues",
+  "author": [
+    {
+      "@type": "Person",
+      "givenName": "Daniel Ari",
+      "familyName": "Friedman",
+      "affiliation": "Active Inference Institute"
+    }
+  ],
+  "programmingLanguage": "Python",
+  "dateCreated": "2026-12-25"
+}

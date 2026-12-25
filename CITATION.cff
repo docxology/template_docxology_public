@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use the docxology public-repository standard, please cite this repository."
+title: "template_docxology_public: A Reference Standard for docxology Public Repositories"
+type: software
+authors:
+  - given-names: "Daniel Ari"
+    family-names: "Friedman"
+    affiliation: "Active Inference Institute"
+    orcid: "https://orcid.org/0000-0001-6232-9096"
+repository-code: "https://github.com/docxology/template_docxology_public"
+url: "https://github.com/docxology/template_docxology_public"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-25"
+keywords:
+  - docxology
+  - repository standard
+  - reproducible research
+  - manuscript rendering
+  - conformance
