@@ -21,7 +21,9 @@ VERSION_PATTERN = re.compile(
 )
 _CITATION_VERSION = re.compile(r'^version:\s*["\']?([^"\'\s#]+)', re.MULTILINE)
 _PACKAGE_VERSION = re.compile(r'^__version__\s*=\s*["\']([^"\']+)["\']', re.MULTILINE)
-_CHANGELOG_HEADING = re.compile(r"^##\s+\[?([^\]\s]+)\]?", re.MULTILINE)
+# Version headings may use ``##`` or ``###`` (grouped release lines) and always
+# begin with a digit; non-version group headings such as "## Study editions" are ignored.
+_CHANGELOG_HEADING = re.compile(r"^#{2,4}\s+\[?(\d[^\]\s]*)\]?", re.MULTILINE)
 
 
 def _check(name: str, level: str, ok: bool, detail: str) -> dict[str, str]:

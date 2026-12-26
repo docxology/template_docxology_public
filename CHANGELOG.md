@@ -14,6 +14,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   existing repository without overwriting existing files, then reports the
   compliance audit. Used by the docxology public-repo compliance campaign.
 
+### Fixed
+
+- Version checker (`changelog_versions`) now recognises version headings at
+  `##`–`####` that begin with a digit, ignoring grouped section headings such
+  as `## Study editions` or `## Python package` (fixes false failure on
+  `CrossTalk-study`-style dual-release changelogs).
+
 ## [0.1.0] - 2026-12-25
 
 ### Added
