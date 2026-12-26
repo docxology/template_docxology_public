@@ -31,8 +31,8 @@ and maintainers refine domain-specific prose, tests, and packaging afterward.
 
 | Function | Signature | Summary |
 | --- | --- | --- |
-| `adopt` | `adopt(root: 'Path', *, write: 'bool' = False, version: 'str | None' = None, description: 'str | None' = None) -> 'dict[str, object]'` | Add missing standard files without overwriting existing ones. |
-| `detect_metadata` | `detect_metadata(root: 'Path', version: 'str | None' = None, description: 'str | None' = None) -> 'dict[str, object]'` | Infer repository metadata used to generate standard scaffolding. |
+| `adopt` | `adopt(root: 'Path', *, write: 'bool' = False, version: 'str | None' = None, description: 'str | None' = None, private: 'bool | None' = None) -> 'dict[str, object]'` | Add missing standard files without overwriting existing ones. |
+| `detect_metadata` | `detect_metadata(root: 'Path', version: 'str | None' = None, description: 'str | None' = None, private: 'bool | None' = None) -> 'dict[str, object]'` | Infer repository metadata used to generate standard scaffolding. |
 
 Constants: `DATE`, `DEFAULT_AUTHOR`, `DEFAULT_EMAIL`
 
@@ -109,4 +109,4 @@ Every repository must declare one version consistently in:
 | `citation_version` | `citation_version(root: 'Path') -> 'str | None'` | Read the ``version`` field from ``CITATION.cff``. |
 | `is_valid_version` | `is_valid_version(version: 'str | None') -> 'bool'` | Return True when *version* is SemVer- or CalVer-shaped. |
 | `package_version` | `package_version(root: 'Path', package: 'str | None' = None) -> 'tuple[str | None, str | None]'` | Return ``(package_name, version)`` for the first matching package. |
-| `pyproject_version` | `pyproject_version(root: 'Path') -> 'str | None'` | Read ``[project].version`` from ``pyproject.toml``. |
+| `pyproject_version` | `pyproject_version(root: 'Path') -> 'str | None'` | Read the project version from ``pyproject.toml``. |

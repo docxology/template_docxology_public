@@ -392,7 +392,7 @@ Working rules for human and AI contributors.
 """
     if not (Path(str(meta["root"])) / "LICENSE").is_file():
         if is_private:
-            files["LICENSE"] = f"""Copyright (c) 2026 Daniel Ari Friedman / Active Inference Institute.
+            files["LICENSE"] = """Copyright (c) 2026 Daniel Ari Friedman / Active Inference Institute.
 
 PRIVATE REPOSITORY — ALL RIGHTS RESERVED.
 
