@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Additive standard adopter (`scripts/adopt_standard.py`,
+  `template_docxology_public.adopt`): plans or writes missing standard files
+  (docs tree, manuscript sources, API docs, metadata, tests/CI baseline) for an
+  existing repository without overwriting existing files, then reports the
+  compliance audit. Used by the docxology public-repo compliance campaign.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added

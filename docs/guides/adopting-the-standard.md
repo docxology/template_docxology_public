@@ -4,6 +4,21 @@ Use this checklist to bring an existing docxology public repository into
 compliance with the public-repository standard, aligned with
 `docxology/template`.
 
+## 0. Optional additive adopter
+
+For existing repositories, the adopter creates only missing standard files
+(docs tree, manuscript skeleton, API docs, metadata, tests/CI baseline) and
+never overwrites existing files:
+
+```bash
+python scripts/adopt_standard.py --root /Volumes/GitVault/Username/docxology/Public/<repo>          # dry-run plan
+python scripts/adopt_standard.py --root /Volumes/GitVault/Username/docxology/Public/<repo> --write  # apply
+```
+
+Generated prose is a factual starting point derived from repository metadata;
+replace placeholders with repository-specific content and validate with the
+repository's gates and the compliance checker below.
+
 ## 1. Audit first
 
 ```bash

@@ -8,6 +8,7 @@ Package version: `0.1.0` · standard: `docxology-public-repository-standard 0.1.
 ## Modules
 
 - `template_docxology_public` — Reference public-repository standard for the docxology fleet.
+- `adopt` — Adopt the docxology public-repository standard in an existing repository.
 - `cli` — Command-line interface for the docxology public-repository standard.
 - `compliance` — Repository conformance audit for the docxology public-repository standard.
 - `manuscript` — Manuscript validation and deterministic rendering for docxology repositories.
@@ -18,6 +19,22 @@ Package version: `0.1.0` · standard: `docxology-public-repository-standard 0.1.
 Reference public-repository standard for the docxology fleet.
 
 Constants: `SEVERITY_LEVELS`, `STANDARD_NAME`, `STANDARD_VERSION`
+
+## `adopt`
+
+Adopt the docxology public-repository standard in an existing repository.
+
+The adopter performs conservative, additive remediation: it only creates files
+that are missing and never overwrites existing repository files. Generated
+documents are factual starting points derived from repository metadata; agents
+and maintainers refine domain-specific prose, tests, and packaging afterward.
+
+| Function | Signature | Summary |
+| --- | --- | --- |
+| `adopt` | `adopt(root: 'Path', *, write: 'bool' = False, version: 'str | None' = None, description: 'str | None' = None) -> 'dict[str, object]'` | Add missing standard files without overwriting existing ones. |
+| `detect_metadata` | `detect_metadata(root: 'Path', version: 'str | None' = None, description: 'str | None' = None) -> 'dict[str, object]'` | Infer repository metadata used to generate standard scaffolding. |
+
+Constants: `DATE`, `DEFAULT_AUTHOR`, `DEFAULT_EMAIL`
 
 ## `cli`
 
