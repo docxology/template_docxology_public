@@ -71,6 +71,28 @@ def test_grouped_changelog_headings_are_ignored(repo_copy: Path) -> None:
     assert check_versioning(repo_copy)["ok"] is True
 
 
+def test_dynamic_hatch_version_is_read(tmp_path: Path) -> None:
+    repo = tmp_path / "dyn"
+    (repo / "blake").mkdir(parents=True)
+    (repo / "pyproject.toml").write_text(
+        '[project]\nname = "dyn"\ndynamic = ["version"]\n\n[tool.hatch.version]\npath = "blake/version.py"\n',
+        encoding="utf-8",
+    )
+    (repo / "blake" / "version.py").write_text('__version__ = "0.7.0"\n', encoding="utf-8")
+    assert pyproject_version(repo) == "0.7.0"
+
+
+def test_dynamic_setuptools_attr_version_is_read(tmp_path: Path) -> None:
+    repo = tmp_path / "dyn2"
+    (repo / "src" / "pkg").mkdir(parents=True)
+    (repo / "pyproject.toml").write_text(
+        '[project]\nname = "dyn2"\ndynamic = ["version"]\n\n[tool.setuptools.dynamic]\nversion = {attr = "pkg.__version__"}\n',
+        encoding="utf-8",
+    )
+    (repo / "src" / "pkg" / "__init__.py").write_text('__version__ = "2026.12.26"\n', encoding="utf-8")
+    assert pyproject_version(repo) == "2026.12.26"
+
+
 def test_dual_release_lines_accept_declared_version(repo_copy: Path) -> None:
     changelog = repo_copy / "CHANGELOG.md"
     text = changelog.read_text(encoding="utf-8").replace(

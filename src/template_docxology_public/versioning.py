@@ -36,9 +36,22 @@ def is_valid_version(version: str | None) -> bool:
     return bool(version and VERSION_PATTERN.match(version))
 
 
+def _version_from_file(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    match = _PACKAGE_VERSION.search(path.read_text(encoding="utf-8", errors="replace"))
+    return match.group(1) if match else None
+
+
 def pyproject_version(root: Path) -> str | None:
-    """Read ``[project].version`` from ``pyproject.toml``."""
-    path = Path(root) / "pyproject.toml"
+    """Read the project version from ``pyproject.toml``.
+
+    Supports a static ``[project].version`` as well as the common dynamic
+    declarations ``[tool.hatch.version].path`` and
+    ``[tool.setuptools.dynamic].version.attr``.
+    """
+    root = Path(root)
+    path = root / "pyproject.toml"
     if not path.is_file():
         return None
     try:
@@ -49,7 +62,31 @@ def pyproject_version(root: Path) -> str | None:
     if not isinstance(project, dict):
         return None
     version = project.get("version")
-    return version if isinstance(version, str) else None
+    if isinstance(version, str) and version.strip():
+        return version
+    dynamic = project.get("dynamic") or []
+    if not isinstance(dynamic, list) or "version" not in dynamic:
+        return None
+    tool = data.get("tool") if isinstance(data.get("tool"), dict) else {}
+    hatch = tool.get("hatch") if isinstance(tool.get("hatch"), dict) else {}
+    hatch_version = hatch.get("version") if isinstance(hatch.get("version"), dict) else {}
+    hatch_path = hatch_version.get("path")
+    if isinstance(hatch_path, str):
+        resolved = _version_from_file(root / hatch_path)
+        if resolved:
+            return resolved
+    setuptools = tool.get("setuptools") if isinstance(tool.get("setuptools"), dict) else {}
+    dyn = setuptools.get("dynamic") if isinstance(setuptools.get("dynamic"), dict) else {}
+    attr_spec = dyn.get("version") if isinstance(dyn.get("version"), dict) else {}
+    attr = attr_spec.get("attr")
+    if isinstance(attr, str) and "." in attr:
+        module, _, _name = attr.rpartition(".")
+        rel = module.replace(".", "/")
+        for candidate in (root / f"{rel}.py", root / rel / "__init__.py", root / "src" / f"{rel}.py", root / "src" / rel / "__init__.py"):
+            resolved = _version_from_file(candidate)
+            if resolved:
+                return resolved
+    return None
 
 
 def citation_version(root: Path) -> str | None:

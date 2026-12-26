@@ -22,6 +22,9 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   requires the declared version to appear among released headings rather than
   assuming the first heading is newest (fixes false failure on
   `CrossTalk-study`-style dual-release changelogs).
+- `pyproject_version` now resolves dynamic project versions declared through
+  `[tool.hatch.version].path` or `[tool.setuptools.dynamic].version.attr`
+  (fixes false failure on `blake`-style `dynamic = ["version"]` projects).
 
 ## [0.1.0] - 2026-12-25
 
