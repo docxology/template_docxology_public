@@ -141,12 +141,16 @@ def check_versioning(root: Path, package: str | None = None) -> dict[str, object
 
     versions = changelog_versions(root)
     newest = versions[0] if versions else None
+    # Repositories with multiple release lines (e.g. study editions plus a Python
+    # package) may order headings by product line rather than strictly by version;
+    # require the declared version to appear among released changelog headings.
+    has_recorded = bool(recorded) and recorded in versions
     checks.append(
         _check(
             "versioning.changelog.latest",
             "required",
-            newest == recorded,
-            f"newest CHANGELOG release {newest!r} vs pyproject {recorded!r}",
+            has_recorded,
+            f"newest CHANGELOG release {newest!r}; declared {recorded!r} present={has_recorded} (found {versions[:6]})",
         )
     )
     changelog_text = (root / "CHANGELOG.md").read_text(encoding="utf-8") if (root / "CHANGELOG.md").is_file() else ""

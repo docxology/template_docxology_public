@@ -63,10 +63,21 @@ def test_grouped_changelog_headings_are_ignored(repo_copy: Path) -> None:
     changelog = repo_copy / "CHANGELOG.md"
     text = changelog.read_text(encoding="utf-8").replace(
         "## [0.1.0] - 2026-12-25",
-        "## Study editions\n\n### [0.1.0] - 2026-12-25",
+        "## Study editions\n\n### [0.1.0] - 2026-11-17\n\n## Python package\n\n### [0.1.0] - 2026-12-25",
     )
     changelog.write_text(text, encoding="utf-8")
-    assert changelog_versions(repo_copy)[0] == "0.1.0"
+    versions = changelog_versions(repo_copy)
+    assert versions == ["0.1.0", "0.1.0"]
+    assert check_versioning(repo_copy)["ok"] is True
+
+
+def test_dual_release_lines_accept_declared_version(repo_copy: Path) -> None:
+    changelog = repo_copy / "CHANGELOG.md"
+    text = changelog.read_text(encoding="utf-8").replace(
+        "## [0.1.0] - 2026-12-25",
+        "## Study editions\n\n### [0.1.0] - 2026-11-17\n\n## Python package\n\n### [0.1.0] - 2026-12-25",
+    )
+    changelog.write_text(text, encoding="utf-8")
     assert check_versioning(repo_copy)["ok"] is True
 
 

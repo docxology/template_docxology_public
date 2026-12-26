@@ -16,9 +16,11 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
-- Version checker (`changelog_versions`) now recognises version headings at
-  `##`–`####` that begin with a digit, ignoring grouped section headings such
-  as `## Study editions` or `## Python package` (fixes false failure on
+- Version checker (`changelog_versions`, `check_versioning`) now recognises
+  version headings at `##`–`####` that begin with a digit, ignoring grouped
+  section headings such as `## Study editions` or `## Python package`, and
+  requires the declared version to appear among released headings rather than
+  assuming the first heading is newest (fixes false failure on
   `CrossTalk-study`-style dual-release changelogs).
 
 ## [0.1.0] - 2026-12-25
