@@ -21,8 +21,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", dest="as_json")
     parser.add_argument("--version", default=None)
     parser.add_argument("--description", default=None)
+    parser.add_argument("--private", action="store_true", help="treat as private repository (proprietary LICENSE, private publication block)")
     args = parser.parse_args(argv)
-    result = adopt(args.root, write=args.write, version=args.version, description=args.description)
+    result = adopt(args.root, write=args.write, version=args.version, description=args.description, private=True if args.private else None)
     if args.as_json:
         print(json.dumps(result, indent=2, sort_keys=True))
     else:

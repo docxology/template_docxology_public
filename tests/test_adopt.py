@@ -59,6 +59,21 @@ def test_never_overwrites_existing_files(tmp_path: Path) -> None:
     assert (repo / "README.md").read_text(encoding="utf-8") == existing
 
 
+def test_private_repo_gets_proprietary_license_and_private_publication(tmp_path: Path) -> None:
+    repo = tmp_path / "Private" / "demo_private"
+    repo.mkdir(parents=True)
+    (repo / "README.md").write_text(
+        "# demo_private\n\nA private research utility. See docs/, tests, license and citation.\n",
+        encoding="utf-8",
+    )
+    result = adopt(repo, write=True)
+    assert result["metadata"]["private"] is True
+    assert result["audit"]["ok"] is True
+    assert "PRIVATE REPOSITORY" in (repo / "LICENSE").read_text(encoding="utf-8")
+    config = (repo / "docs" / "manuscript" / "config.yaml").read_text(encoding="utf-8")
+    assert "visibility: private" in config
+
+
 def test_audit_passes_after_adoption(tmp_path: Path) -> None:
     repo = _bare_repo(tmp_path)
     adopt(repo, write=True)

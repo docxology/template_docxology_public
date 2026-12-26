@@ -45,9 +45,15 @@ def _first_paragraph(readme: str) -> str:
     return ""
 
 
-def detect_metadata(root: Path, version: str | None = None, description: str | None = None) -> dict[str, object]:
+def detect_metadata(
+    root: Path,
+    version: str | None = None,
+    description: str | None = None,
+    private: bool | None = None,
+) -> dict[str, object]:
     """Infer repository metadata used to generate standard scaffolding."""
     root = Path(root).resolve()
+    is_private = ("Private" in root.parts) if private is None else bool(private)
     readme = _read(root / "README.md")
     title = ""
     heading = re.search(r"^#\s+(.+)$", readme, re.MULTILINE)
@@ -84,6 +90,7 @@ def detect_metadata(root: Path, version: str | None = None, description: str | N
         "packages": packages,
         "language": language,
         "has_tests": bool(tests),
+        "private": is_private,
         "repo_url": f"https://github.com/docxology/{root.name}",
     }
 
@@ -255,12 +262,18 @@ Sources for the `{name}` manuscript:
 Validate and render offline; rendered output belongs under `output/` and is
 never hand-edited.
 """
+    is_private = bool(meta.get("private"))
+    publication = (
+        {"journal": "Private repository manuscript", "visibility": "private", "publication": "forbidden"}
+        if is_private
+        else {"journal": "Public project manuscript", "visibility": "public"}
+    )
     files["docs/manuscript/config.yaml"] = yaml.safe_dump(
         {
             "paper": {"title": title, "version": version},
             "authors": [{"name": DEFAULT_AUTHOR, "orcid": "0000-0001-6232-9096", "affiliation": "Active Inference Institute"}],
             "keywords": ["docxology", name],
-            "publication": {"journal": "Public project manuscript", "visibility": "public"},
+            "publication": publication,
             "files": ["00_abstract.md", "01_introduction.md", "02_methods.md", "03_results.md", "04_discussion.md", "99_references.md"],
         },
         sort_keys=False,
@@ -377,6 +390,20 @@ Working rules for human and AI contributors.
   failing gates.
 - Verify with the commands in [docs/verification.md](docs/verification.md).
 """
+    if not (Path(str(meta["root"])) / "LICENSE").is_file():
+        if is_private:
+            files["LICENSE"] = f"""Copyright (c) 2026 Daniel Ari Friedman / Active Inference Institute.
+
+PRIVATE REPOSITORY — ALL RIGHTS RESERVED.
+
+This repository and its contents are confidential and proprietary. No part of
+it may be published, distributed, sublicensed, or reproduced without prior
+written permission from the copyright holder. This file satisfies the
+repository-standard license surface for private docxology repositories; it does
+not grant an open-source license.
+"""
+        else:
+            files["LICENSE"] = _standard_text("LICENSE", "Apache License, Version 2.0\n")
     if not (Path(str(meta["root"])) / "CITATION.cff").is_file():
         files["CITATION.cff"] = f"""cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
@@ -482,14 +509,21 @@ python3 -m pytest -q
     return files
 
 
-def adopt(root: Path, *, write: bool = False, version: str | None = None, description: str | None = None) -> dict[str, object]:
+def adopt(
+    root: Path,
+    *,
+    write: bool = False,
+    version: str | None = None,
+    description: str | None = None,
+    private: bool | None = None,
+) -> dict[str, object]:
     """Add missing standard files without overwriting existing ones.
 
     Returns a plan/report: created (or planned when write=False), skipped files,
     metadata, and the compliance audit after writing.
     """
     root = Path(root).resolve()
-    meta = detect_metadata(root, version=version, description=description)
+    meta = detect_metadata(root, version=version, description=description, private=private)
     planned = _project_files(meta)
     created: list[str] = []
     skipped: list[str] = []

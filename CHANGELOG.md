@@ -25,6 +25,10 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `pyproject_version` now resolves dynamic project versions declared through
   `[tool.hatch.version].path` or `[tool.setuptools.dynamic].version.attr`
   (fixes false failure on `blake`-style `dynamic = ["version"]` projects).
+- Adopter supports private repositories (`--private` or a `Private/` path):
+  writes a proprietary private-notice `LICENSE` when missing and a private,
+  publication-forbidden manuscript publication block; used for the docxology
+  private-repository compliance campaign.
 
 ## [0.1.0] - 2026-12-25
 
