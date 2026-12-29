@@ -61,5 +61,5 @@ def test_scripts_run_from_checkout() -> None:
         check=False,
     )
     assert completed.returncode == 0, completed.stderr
-    assert "version=0.1.0" in completed.stdout
-    assert __version__ == "0.1.0"
+    assert "version=2026.12.29" in completed.stdout
+    assert __version__ == "2026.12.29"

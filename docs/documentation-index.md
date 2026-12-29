@@ -9,7 +9,7 @@ Complete index of documentation in this repository.
 | [`../README.md`](../README.md) | Front door: purpose, quick start, layout, conformance usage |
 | [`../AGENTS.md`](../AGENTS.md) | Working rules for human and AI contributors |
 | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Contribution workflow and local checks |
-| [`../CHANGELOG.md`](../CHANGELOG.md) | Version history (Keep a Changelog + SemVer) |
+| [`../CHANGELOG.md`](../CHANGELOG.md) | Version history (Keep a Changelog + CalVer) |
 | [`../CITATION.cff`](../CITATION.cff) | Citation metadata |
 | [`../compliance_profile.yaml`](../compliance_profile.yaml) | Declarative compliance profile |
 

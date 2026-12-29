@@ -1,15 +1,15 @@
 # Verification
 
 This page records what is verified in this repository and how to reproduce it.
-Run all commands from the repository root in a locked environment
-(`python -m pip install -e ".[dev]"`).
+Run these commands from the repository root after installing development
+dependencies with `python -m pip install -e ".[dev]"`.
 
 ## Commands and what they prove
 
 | Command | Proves |
 | --- | --- |
 | `python -m pytest -q` | Unit and integration tests for compliance, manuscript validation/rendering, versioning, CLI, and documentation links |
-| `python scripts/check_versioning.py --root .` | Version is SemVer/CalVer and consistent across `pyproject.toml`, `template_docxology_public.__version__`, `CITATION.cff`, and the newest `CHANGELOG.md` release heading |
+| `python scripts/check_versioning.py --root .` | Version is SemVer/CalVer and consistent across `pyproject.toml`, `template_docxology_public.__version__`, `CITATION.cff`, and the newest numbered `CHANGELOG.md` heading |
 | `python scripts/build_api_docs.py --check` | `docs/api/index.md` exactly matches the generator output (no hand edits) |
 | `python scripts/render_manuscript.py --root . --formats md,html` | `docs/manuscript/` validates and renders deterministically without PDF tooling |
 | `python scripts/render_manuscript.py --root . --check` | Rendered manuscript outputs exist and match the SHA-256 digests in `output/manuscript/render_manifest.json` |
@@ -18,13 +18,13 @@ Run all commands from the repository root in a locked environment
 
 `./run.sh all` runs the non-lint subset in sequence.
 
-## Expected results (v0.1.0)
+## Expected results (v2026.12.29)
 
-- `check_versioning`: `ok=True`, version `0.1.0`.
+- `check_versioning`: `ok=True`, version `2026.12.29`.
 - `build_api_docs --check`: `docs/api/index.md is current`.
 - `render_manuscript`: writes `_combined_manuscript.md`, `manuscript.html`,
-  and when Pandoc + XeLaTeX are present `manuscript.pdf`, with
-  `render_manifest.json`.
+  and `render_manifest.json`. Request `--formats md,html,pdf` for a PDF and
+  verify that Pandoc and XeLaTeX produced `manuscript.pdf`.
 - `check_compliance`: required checks all pass (recommended warnings permitted
   only if a SHOULD file is intentionally absent).
 - `pytest`: all tests pass.
