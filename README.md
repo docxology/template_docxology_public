@@ -10,7 +10,7 @@ It is aligned with the [docxology/template](https://github.com/docxology/templat
 manuscript-rendering and research-codebase meta-repo and is itself a working,
 tested exemplar.
 
-- **Version:** 0.1.0 (see [`CHANGELOG.md`](CHANGELOG.md) and [`CITATION.cff`](CITATION.cff))
+- **Version:** 2026.12.29 (see [`CHANGELOG.md`](CHANGELOG.md) and [`CITATION.cff`](CITATION.cff))
 - **License:** Apache-2.0 (see [`LICENSE`](LICENSE))
 - **Standard:** `docxology-public-repository-standard` 0.1.0
 - **Citation:** [`CITATION.cff`](CITATION.cff)
@@ -50,8 +50,8 @@ Or use the convenience wrapper: `./run.sh all`.
 .
 ├── README.md                 front door with docs, tests, license, citation signals
 ├── LICENSE                   Apache-2.0
-├── CITATION.cff              CFF 1.2.0 metadata, version 0.1.0
-├── CHANGELOG.md              Keep a Changelog + SemVer
+├── CITATION.cff              CFF 1.2.0 metadata, version 2026.12.29
+├── CHANGELOG.md              Keep a Changelog + CalVer
 ├── AGENTS.md                 working rules for human and AI contributors
 ├── CONTRIBUTING.md           contribution and review expectations
 ├── pyproject.toml            build metadata, dependencies, pytest/ruff config
@@ -109,10 +109,10 @@ small, independently testable reference:
 
 ## Versioning
 
-This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
-(calendar versions `YYYY.MM.DD[.N]` are also accepted by the checker). The
+This package uses [calendar versioning](https://calver.org/) (`YYYY.MM.DD[.N]`).
+The checker continues to support historical SemVer metadata. The
 version is declared consistently in `pyproject.toml`, the package `__version__`,
-`CITATION.cff`, and the newest released `CHANGELOG.md` heading.
+`CITATION.cff`, and the newest numbered `CHANGELOG.md` heading.
 
 ## License and citation
 

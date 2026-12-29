@@ -2,7 +2,7 @@
 
 All notable changes to `template_docxology_public` are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
-and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+and the project uses [Calendar Versioning](https://calver.org/).
 
 ## [Unreleased]
 
@@ -29,6 +29,12 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   writes a proprietary private-notice `LICENSE` when missing and a private,
   publication-forbidden manuscript publication block; used for the docxology
   private-repository compliance campaign.
+
+## [2026.12.29] (planned)
+
+### Changed
+
+- Use calendar versions in the form `YYYY.MM.DD`, with an optional same-day revision. Earlier release identifiers remain unchanged.
 
 ## [0.1.0] - 2026-12-25
 

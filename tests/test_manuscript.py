@@ -32,7 +32,7 @@ def test_render_markdown_and_html_is_deterministic(tmp_path: Path) -> None:
     assert (tmp_path / "out1" / "manuscript.html").read_text(encoding="utf-8").lstrip().startswith("<!DOCTYPE html>")
     manifest = json.loads((tmp_path / "out1" / "render_manifest.json").read_text(encoding="utf-8"))
     assert manifest["schema"] == "docxology-manuscript-render/2"
-    assert manifest["version"] == "0.1.0"
+    assert manifest["version"] == "2026.12.29"
     assert len(manifest["sources"]) == 6
 
 

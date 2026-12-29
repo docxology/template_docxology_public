@@ -2,6 +2,10 @@
 
 ## Scheme
 
+The reference package uses calendar versions (`YYYY.MM.DD`, with an optional
+same-day revision). Its package version and the public standard revision are
+independent. A package update does not change the standard identifier.
+
 Docxology repositories use **Semantic Versioning** (`MAJOR.MINOR.PATCH`,
 optional `-prerelease`/`+build`) or **calendar versioning** (`YYYY.MM.DD` with
 optional `.N`, e.g. `2026.12.25.1`). The checker accepts either shape and
@@ -14,7 +18,7 @@ requires the same value everywhere.
 | `pyproject.toml` | `[project].version` |
 | `src/<package>/__init__.py` | `__version__` |
 | `CITATION.cff` | `version:` |
-| `CHANGELOG.md` | newest released `## [X.Y.Z] - YYYY-MM-DD` heading |
+| `CHANGELOG.md` | newest numbered heading, including a planned version |
 
 Check consistency:
 
@@ -33,15 +37,16 @@ Follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/):
 ```markdown
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-31
+## [2026.12.29] (planned)
 ### Added
 - …
 ### Fixed
 - …
 ```
 
-Keep the newest released heading equal to the package version. The
-`Unreleased` heading is never treated as a released version.
+Use the package version for the newest numbered heading. Keep
+`Unreleased` for changes that have no version yet. Replace the planned
+marker with the release date only when the version ships.
 
 ## Release checklist
 
@@ -59,5 +64,6 @@ Keep the newest released heading equal to the package version. The
 ## CITATION.cff
 
 Keep accurate metadata: title, type, authors (with ORCID when known),
-repository-code, url, license, version, date-released, and keywords. Never
+repository-code, url, license, version, and keywords. Add `date-released`
+when this version ships. Never
 insert a DOI that has not been issued.

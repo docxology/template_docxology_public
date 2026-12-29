@@ -41,15 +41,14 @@ The package targets Python 3.11+ and depends only on PyYAML at runtime.
 
 ## Versioning and releases
 
-This project uses Semantic Versioning (CalVer `YYYY.MM.DD[.N]` is also
-accepted by the checker). For a release:
+This package uses calendar versioning (`YYYY.MM.DD[.N]`). For a release:
 
 - update `pyproject.toml`, `src/template_docxology_public/__init__.py`,
   `CITATION.cff`, and `CHANGELOG.md` to the same version (and `STANDARD_VERSION`
   when the standard itself changes);
-- add `docs/releases/vX.Y.Z.md`;
+- add `docs/releases/vYYYY.MM.DD.md`;
 - run the full check set and commit;
-- tag `vX.Y.Z` only when explicitly authorized by the maintainer.
+- tag `vYYYY.MM.DD` only when explicitly authorized by the maintainer.
 
 ## Code of conduct
 
