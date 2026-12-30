@@ -227,7 +227,9 @@ rendered outputs with SHA-256 digests in a deterministic manifest.
 
 `{name}` uses Semantic Versioning (or CalVer `YYYY.MM.DD[.N]`). The version
 must agree in `pyproject.toml`, the package `__version__` when present,
-`CITATION.cff`, and the newest released `CHANGELOG.md` heading.
+`CITATION.cff`, and a numbered `CHANGELOG.md` heading. Mark the heading as
+planned until release. For unpublished Template exports, preserve the last
+release citation as described in the repository standard.
 
 Current version: `{version}`.
 
@@ -419,6 +421,8 @@ not grant an open-source license.
     # Only attribute Apache-2.0 to the exact license distributed with this checkout.
     license_text = files.get("LICENSE") or _read(root / "LICENSE")
     apache = not is_private and hashlib.sha256(license_text.encode("utf-8")).hexdigest() == _APACHE_SHA256
+    if "LICENSE" in files and not is_private and not apache:
+        raise ValueError("Provide a LICENSE for custom public terms before adoption")
     license_url = "https://spdx.org/licenses/Apache-2.0" if apache else f"{meta['repo_url']}/blob/HEAD/LICENSE"
     if not (root / "CITATION.cff").is_file():
         if not is_private and not apache:

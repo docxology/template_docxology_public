@@ -30,6 +30,8 @@ for development. New notes are marked planned. The adopter leaves release
 and creation dates unset. If the public license differs from this checkout’s
 Apache text, supply a citation with the correct license before adoption.
 
+Supply custom public terms in the target repository’s own `LICENSE`.
+Only the distributed Apache text can be installed as a public default.
 If a repository lacks `LICENSE`, inspect its existing metadata first. The
 adopter stops when a declared citation or CodeMeta license contradicts the
 proposed terms. For a private project with an existing manuscript, explicitly

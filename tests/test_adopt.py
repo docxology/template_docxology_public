@@ -287,3 +287,16 @@ def test_missing_private_visibility_precedes_citation_generation(tmp_path: Path)
         adopt(repo, write=True, private=True)
     assert not (repo / "CITATION.cff").exists()
     assert not (repo / "CHANGELOG.md").exists()
+
+
+def test_existing_citation_cannot_authorize_custom_default(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    standard = _standard_copy(tmp_path)
+    (standard / "LICENSE").write_text("Different public terms\n")
+    monkeypatch.setenv("DOCXOLOGY_STANDARD_ROOT", str(standard))
+    repo = _bare_repo(tmp_path)
+    (repo / "LICENSE").unlink()
+    (repo / "CITATION.cff").write_text("license: Apache-2.0\n")
+    before = {p: p.read_bytes() for p in repo.iterdir()}
+    with pytest.raises(ValueError, match="custom public terms"):
+        adopt(repo, write=True)
+    assert before == {p: p.read_bytes() for p in repo.iterdir()}
