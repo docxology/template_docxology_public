@@ -27,9 +27,9 @@ Requirement words: **MUST** = required (checker failure if absent),
 | File | Requirement | Purpose |
 | --- | --- | --- |
 | `README.md` | MUST | Front door; MUST mention docs (`docs/`), tests, license, and citation |
-| `LICENSE` | MUST | OSI-approved license (Apache-2.0 for docxology) |
-| `CITATION.cff` | MUST | CFF 1.2.0 with `title`, `authors`, `license`, `repository-code`, `version` |
-| `CHANGELOG.md` | MUST | Keep a Changelog format; newest released heading matches the package version; keeps `Unreleased` (SHOULD) |
+| `LICENSE` | MUST | OSI-approved public license or private terms under section 8 |
+| `CITATION.cff` | MUST | CFF 1.2.0 with `title`, `authors`, `license` (private exception in section 8), `repository-code`, `version` |
+| `CHANGELOG.md` | MUST | Keep a Changelog format; a numbered heading identifies the package version (section 7), with `Unreleased` (SHOULD) |
 | `AGENTS.md` | MUST | Working rules for human and AI contributors |
 | `CONTRIBUTING.md` | MUST | Development setup, contribution workflow, checks, release steps |
 | `pyproject.toml` | MUST | PEP 621 metadata declaring `[project].version` and dependencies (other stacks: equivalent manifest plus documented mapping) |
@@ -107,14 +107,22 @@ Additional rules:
 
 ## 7. Versioning and releases
 
+- New unversioned public projects SHOULD start with a calendar version.
+  A planned heading can identify development without assigning a release date.
+  A first unpublished Template project MUST leave the citation undated.
 - The project MUST declare a version in `pyproject.toml` matching either
   Semantic Versioning (`MAJOR.MINOR.PATCH`, optional pre-release/build suffix)
   or calendar versioning (`YYYY.MM.DD` with optional `.N`).
-- The version MUST be consistent across:
-  1. `pyproject.toml` → `[project].version`
-  2. package `__version__` (`src/<package>/__init__.py`)
-  3. `CITATION.cff` → `version`
-  4. newest released `CHANGELOG.md` heading
+- The declared project version MUST match the package `__version__` and
+  appear in a numbered `CHANGELOG.md` heading. Use the newest heading for
+  the package when the changelog has multiple product lines.
+- `CITATION.cff` MUST use that same version by default. An explicitly
+  unreleased Template export with a recorded prior release MUST instead cite
+  that published version and its release date. Both publication records MUST
+  pin the citation and Zenodo metadata. The publisher, concept DOI and
+  intended development version MUST agree across the corresponding records.
+  Missing or inconsistent evidence fails the required citation check.
+  See [unreleased Template exports](guides/versioning-and-releases.md#unreleased-template-exports).
 - `CHANGELOG.md` MUST follow Keep a Changelog and SHOULD keep an `Unreleased`
   section.
 - Releases SHOULD add `docs/releases/v<version>.md` and record validation
@@ -125,7 +133,11 @@ Additional rules:
 
 ## 8. Licensing, citation, and integrity
 
-- LICENSE MUST be OSI-approved; docxology defaults to Apache-2.0 for code and
+- A private repository with proprietary terms MAY use a notice in `LICENSE`.
+  For private manuscripts, the citation MAY use `license-url` pointing to
+  `<repository-code>/blob/HEAD/LICENSE` on GitHub in the docxology account.
+  CodeMeta SHOULD link the same terms.
+- A public LICENSE MUST be OSI-approved; docxology defaults to Apache-2.0 for code and
   mixed public repositories unless a repository declares otherwise.
 - `CITATION.cff` MUST carry accurate title, authors, repository code, license,
   and version; DOIs MUST NOT be invented.

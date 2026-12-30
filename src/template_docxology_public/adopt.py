@@ -8,23 +8,21 @@ and maintainers refine domain-specific prose, tests, and packaging afterward.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
-import tomllib
+from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
 
-from .compliance import audit_repo
+from .compliance import _is_license_stub, audit_repo
+from .versioning import citation_version, is_valid_version, package_version, pyproject_version
 
-STANDARD_ROOT = Path(
-    os.environ.get(
-        "DOCXOLOGY_STANDARD_ROOT",
-        "/Volumes/GitVault/Username/docxology/Public/template_docxology_public",
-    )
-)
-DATE = "2026-12-26"
+STANDARD_ROOT = Path(__file__).resolve().parents[2]
+# Digest of the distributed Apache text, independent of installation layout.
+_APACHE_SHA256 = "5cd3e603c8a267a7217a5e6dd1ed30628e965da8d1d50792acba48b1966b00c6"
 DEFAULT_AUTHOR = "Daniel Ari Friedman"
 DEFAULT_EMAIL = "daniel@activeinference.institute"
 
@@ -60,22 +58,17 @@ def detect_metadata(
     if heading:
         title = heading.group(1).strip()
     desc = description or _first_paragraph(readme) or f"{root.name} — a docxology repository."
-    detected_version = version
-    if not detected_version and (root / "pyproject.toml").is_file():
-        try:
-            detected_version = tomllib.loads(_read(root / "pyproject.toml")).get("project", {}).get("version")
-        except tomllib.TOMLDecodeError:
-            detected_version = None
+    detected_version = version or pyproject_version(root)
     if not detected_version and (root / "package.json").is_file():
-        try:
-            detected_version = json.loads(_read(root / "package.json")).get("version")
-        except json.JSONDecodeError:
-            detected_version = None
-    if not detected_version:
-        match = re.search(r"^version:\s*[\"']?([^\"'\s#]+)", _read(root / "CITATION.cff"), re.MULTILINE)
-        if match:
-            detected_version = match.group(1)
-    version_value = str(detected_version or "0.1.0")
+        package = json.loads(_read(root / "package.json"))
+        if not isinstance(package, dict):
+            raise ValueError("package.json must contain an object")
+        detected_version = package.get("version")
+    detected_version = detected_version or package_version(root)[1] or citation_version(root)
+    fallback = "0.1.0" if is_private else datetime.now(UTC).strftime("%Y.%m.%d")
+    version_value = str(detected_version or fallback)
+    if not is_valid_version(version_value):
+        raise ValueError("Expected a SemVer or CalVer version for adoption")
     packages = sorted(p.parent.name for p in (root / "src").glob("*/__init__.py")) if (root / "src").is_dir() else []
     has_python = bool(packages) or bool(list(root.glob("*.py"))) or (root / "pyproject.toml").is_file()
     has_node = (root / "package.json").is_file()
@@ -95,11 +88,33 @@ def detect_metadata(
     }
 
 
-def _standard_text(relpath: str, fallback: str) -> str:
-    candidate = STANDARD_ROOT / relpath
-    if candidate.is_file():
-        return candidate.read_text(encoding="utf-8")
-    return fallback
+def _standard_text(relpath: str) -> str:
+    root = Path(os.environ.get("DOCXOLOGY_STANDARD_ROOT") or STANDARD_ROOT)
+    candidate = root / relpath
+    if not candidate.is_file():
+        raise FileNotFoundError(f"Missing standard file {candidate}. Set DOCXOLOGY_STANDARD_ROOT to a complete checkout.")
+    text = candidate.read_text(encoding="utf-8")
+    if not text.strip() or (relpath == "LICENSE" and _is_license_stub(text)):
+        raise ValueError(f"Empty or incomplete standard file: {candidate}")
+    return text
+
+
+def _check_missing_license(root: Path, private: bool, repo_url: str) -> None:
+    """Check existing citation and CodeMeta declarations before proposing license terms."""
+    expected_url = f"{repo_url}/blob/HEAD/LICENSE"
+    permitted = (expected_url,) if private else (expected_url, "Apache-2.0", "https://spdx.org/licenses/Apache-2.0")
+    for filename in ("CITATION.cff", "codemeta.json"):
+        path = root / filename
+        if not path.is_file():
+            continue
+        try:
+            data = yaml.safe_load(_read(path)) if filename == "CITATION.cff" else json.loads(_read(path))
+        except (ValueError, yaml.YAMLError) as error:
+            raise ValueError(f"Cannot verify license in {filename}") from error
+        if not isinstance(data, dict) or any(
+            data[key] not in permitted for key in ("license", "license-url") if key in data
+        ):
+            raise ValueError(f"Provide a LICENSE consistent with {filename} before adoption")
 
 
 def _project_files(meta: dict[str, object]) -> dict[str, str]:
@@ -107,7 +122,6 @@ def _project_files(meta: dict[str, object]) -> dict[str, str]:
     title = str(meta["title"])
     desc = str(meta["description"])
     version = str(meta["version"])
-    version_heading = re.sub(r"(?<=[0-9A-Za-z])[-+](?=[0-9A-Za-z])", "-", version)
     language = str(meta["language"])
     packages = list(meta["packages"])  # type: ignore[arg-type]
     test_cmd = "npm test" if language == "node" else "python -m pytest -q"
@@ -148,10 +162,7 @@ def _project_files(meta: dict[str, object]) -> dict[str, str]:
 | [api/index.md](api/index.md) | API index |
 | [releases/v{version}.md](releases/v{version}.md) | Release notes v{version} |
 """
-    files["docs/repository-standard.md"] = _standard_text(
-        "docs/repository-standard.md",
-        "# docxology public-repository standard\n\nThis repository follows the docxology public-repository standard.\n",
-    )
+    files["docs/repository-standard.md"] = _standard_text("docs/repository-standard.md")
     files["docs/verification.md"] = f"""# Verification — {name}
 
 Run these checks from a clean checkout:
@@ -242,9 +253,9 @@ Generated-by-hand starting point; refine with the repository's real public API.
 Document each public function or CLI entry point with its signature, inputs,
 outputs, and a short example.
 """
-    files[f"docs/releases/v{version}.md"] = f"""# v{version} — {DATE}
+    files[f"docs/releases/v{version}.md"] = f"""# v{version} (planned)
 
-Initial repository-standard compliance release for `{name}`.
+Draft adoption notes for `{name}`.
 
 - Added the documentation tree (`docs/`, `docs/manuscript/`, `docs/api/`,
   `docs/guides/`), citation and changelog metadata, tests/CI baseline, and
@@ -364,12 +375,11 @@ Place figure assets or a figure registry here. Rendered copies belong under
     files["CHANGELOG.md"] = f"""# Changelog
 
 All notable changes to `{name}` are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [{version_heading}] - {DATE}
+## [{version}] (planned)
 
 ### Added
 
@@ -390,7 +400,9 @@ Working rules for human and AI contributors.
   failing gates.
 - Verify with the commands in [docs/verification.md](docs/verification.md).
 """
-    if not (Path(str(meta["root"])) / "LICENSE").is_file():
+    root = Path(str(meta["root"]))
+    if not (root / "LICENSE").is_file():
+        _check_missing_license(root, is_private, str(meta["repo_url"]))
         if is_private:
             files["LICENSE"] = """Copyright (c) 2026 Daniel Ari Friedman / Active Inference Institute.
 
@@ -403,11 +415,18 @@ repository-standard license surface for private docxology repositories; it does
 not grant an open-source license.
 """
         else:
-            files["LICENSE"] = _standard_text("LICENSE", "Apache License, Version 2.0\n")
-    if not (Path(str(meta["root"])) / "CITATION.cff").is_file():
+            files["LICENSE"] = _standard_text("LICENSE")
+    # Only attribute Apache-2.0 to the exact license distributed with this checkout.
+    license_text = files.get("LICENSE") or _read(root / "LICENSE")
+    apache = not is_private and hashlib.sha256(license_text.encode("utf-8")).hexdigest() == _APACHE_SHA256
+    license_url = "https://spdx.org/licenses/Apache-2.0" if apache else f"{meta['repo_url']}/blob/HEAD/LICENSE"
+    if not (root / "CITATION.cff").is_file():
+        if not is_private and not apache:
+            raise ValueError("Provide CITATION.cff with the correct public license before adoption")
+        license_field = f'license-url: "{license_url}"' if is_private else "license: Apache-2.0"
         files["CITATION.cff"] = f"""cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
-title: "{title}"
+title: {json.dumps(title, ensure_ascii=False)}
 type: software
 authors:
   - given-names: "Daniel Ari"
@@ -416,9 +435,8 @@ authors:
     orcid: "https://orcid.org/0000-0001-6232-9096"
 repository-code: "{meta['repo_url']}"
 url: "{meta['repo_url']}"
-license: Apache-2.0
+{license_field}
 version: "{version}"
-date-released: "{DATE}"
 """
     files["codemeta.json"] = json.dumps(
         {
@@ -427,23 +445,19 @@ date-released: "{DATE}"
             "name": name,
             "description": desc,
             "version": version,
-            "license": "https://spdx.org/licenses/Apache-2.0",
+            "license": license_url,
             "codeRepository": meta["repo_url"],
             "author": [{"@type": "Person", "givenName": "Daniel Ari", "familyName": "Friedman"}],
-            "dateCreated": DATE,
         },
         indent=2,
     ) + "\n"
-    files["compliance_profile.yaml"] = _standard_text(
-        "compliance_profile.yaml",
-        "standard: docxology-public-repository-standard\nstandard_version: '0.1.0'\n",
-    )
+    files["compliance_profile.yaml"] = _standard_text("compliance_profile.yaml")
     if not (Path(str(meta["root"])) / "pyproject.toml").is_file():
         package = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "repository"
         files["pyproject.toml"] = f"""[project]
 name = "{package}"
 version = "{version}"
-description = "{desc.replace('"', "'")}"
+description = {json.dumps(desc, ensure_ascii=False)}
 requires-python = ">=3.11"
 dependencies = []
 """
@@ -509,6 +523,30 @@ python3 -m pytest -q
     return files
 
 
+def _create_file(root: Path, rel: str, text: str) -> None:
+    """Create one new file without following replaced parent directories."""
+    path = Path(rel)
+    if os.open not in os.supports_dir_fd or not hasattr(os, "O_NOFOLLOW"):
+        raise OSError("Writing requires directory descriptors and O_NOFOLLOW")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    parent = os.open(root, flags)
+    try:
+        for part in path.parts[:-1]:
+            try:
+                os.mkdir(part, dir_fd=parent)
+            except FileExistsError:
+                pass
+            child = os.open(part, flags, dir_fd=parent)
+            os.close(parent)
+            parent = child
+        mode = 0o755 if rel == "run.sh" else 0o644
+        fd = os.open(path.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, mode, dir_fd=parent)
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(text)
+    finally:
+        os.close(parent)
+
+
 def adopt(
     root: Path,
     *,
@@ -522,21 +560,44 @@ def adopt(
     Returns a plan/report: created (or planned when write=False), skipped files,
     metadata, and the compliance audit after writing.
     """
-    root = Path(root).resolve()
+    root = Path(root).resolve(strict=True)
+    if not root.is_dir():
+        raise NotADirectoryError(root)
     meta = detect_metadata(root, version=version, description=description, private=private)
+    config = root / "docs" / "manuscript" / "config.yaml"
+    if config.is_file():
+        try:
+            data = yaml.safe_load(_read(config))
+        except yaml.YAMLError as error:
+            raise ValueError("Invalid manuscript config") from error
+        publication = data.get("publication") if isinstance(data, dict) else None
+        visibility = publication.get("visibility") if isinstance(publication, dict) else None
+        if meta["private"] and not visibility and not (root / "CITATION.cff").is_file():
+            raise ValueError("Declare private manuscript visibility before generating a private citation")
+        if visibility and visibility != ("private" if meta["private"] else "public"):
+            raise ValueError("Manuscript visibility conflicts with adoption mode")
     planned = _project_files(meta)
     created: list[str] = []
     skipped: list[str] = []
     for rel in sorted(planned):
         target = root / rel
+        if Path(rel).is_absolute() or ".." in Path(rel).parts:
+            raise ValueError(f"Invalid adoption path: {rel}")
+        current = root
+        for part in Path(rel).parts:
+            current = current / part
+            if current.is_symlink():
+                raise ValueError(f"Refusing symbolic link: {current}")
+            if current != target and current.exists() and not current.is_dir():
+                raise NotADirectoryError(current)
         if target.exists():
+            if not target.is_file():
+                raise ValueError(f"Expected a regular file: {target}")
             skipped.append(rel)
-            continue
-        created.append(rel)
-        if write:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(planned[rel], encoding="utf-8")
-            if rel == "run.sh":
-                target.chmod(0o755)
+        else:
+            created.append(rel)
+    if write:
+        for rel in created:
+            _create_file(root, rel, planned[rel])
     report = audit_repo(root) if write else None
     return {"root": str(root), "write": write, "metadata": {k: (str(v) if k == "root" else v) for k, v in meta.items()}, "created": created, "skipped": skipped, "audit": report}

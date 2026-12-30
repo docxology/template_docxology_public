@@ -63,6 +63,11 @@ def _nonempty(path: Path) -> bool:
     return path.is_file() and path.stat().st_size > 0
 
 
+def _is_license_stub(text: str) -> bool:
+    """Recognize the exact one-line fallback produced by older adopters."""
+    return text.strip() == "Apache License, Version 2.0"
+
+
 def _workflow_text(root: Path) -> str:
     directory = Path(root) / ".github" / "workflows"
     if not directory.is_dir():
@@ -84,7 +89,13 @@ def audit_repo(root: Path, package: str | None = None) -> dict[str, object]:
 
     required_files = [str(item) for item in profile.get("required_files", [])]
     for rel in required_files:
-        _check(checks, f"files.required.{rel}", "required", _nonempty(root / rel), rel, "files")
+        path = root / rel
+        present = _nonempty(path)
+        detail = rel
+        if present and rel == "LICENSE" and _is_license_stub(path.read_text(encoding="utf-8", errors="replace")):
+            present = False
+            detail = "LICENSE contains only the legacy Apache license heading"
+        _check(checks, f"files.required.{rel}", "required", present, detail, "files")
     for rel in [str(item) for item in profile.get("required_directories", [])]:
         _check(checks, f"dirs.required.{rel}", "required", (root / rel).is_dir(), rel, "layout")
     for rel in [str(item) for item in profile.get("recommended_files", [])]:
@@ -194,8 +205,10 @@ def audit_fleet(base: Path) -> list[dict[str, object]]:
     """Audit every git repository directly under *base* (one directory deep)."""
     base = Path(base).resolve()
     reports: list[dict[str, object]] = []
+    if not base.exists():
+        raise FileNotFoundError(f"fleet directory does not exist: {base}")
     if not base.is_dir():
-        return reports
+        raise NotADirectoryError(f"not a fleet directory: {base}")
     for candidate in sorted(base.iterdir()):
         if not candidate.is_dir():
             continue
@@ -204,6 +217,8 @@ def audit_fleet(base: Path) -> list[dict[str, object]]:
         )
         if looks_like_repo:
             reports.append(audit_repo(candidate))
+    if not reports:
+        raise FileNotFoundError(f"no repositories found in {base}")
     return reports
 
 

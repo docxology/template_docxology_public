@@ -12,7 +12,7 @@ Every public repository MUST include `README.md`, `LICENSE`, `CITATION.cff`,
 README MUST point readers to documentation, tests, license, and citation.
 `CITATION.cff` follows CFF 1.2.0 and carries accurate title, authors, license,
 repository code, and version. `CHANGELOG.md` follows Keep a Changelog and keeps
-the newest released heading equal to the package version. Recommended files
+a numbered heading for the package version. Recommended files
 include `codemeta.json`, `compliance_profile.yaml`, and `run.sh`.
 
 ## Documentation tree
@@ -26,7 +26,7 @@ recommended. Relative links should resolve inside the repository.
 
 ## Manuscript contract
 
-Standalone repositories keep manuscript sources under `docs/manuscript/`:
+Keep manuscript sources under `docs/manuscript/`:
 `README.md`, `config.yaml`, `references.bib`, and every Markdown section listed
 in `config.yaml`. The configuration declares `paper.title`, `paper.version`,
 authors, keywords, publication metadata, and the ordered `files` list. Every
@@ -55,10 +55,13 @@ mocks of conformance-critical behavior.
 
 ## Versioning
 
-Repositories declare a Semantic Versioning or calendar version in
-`pyproject.toml`, the package `__version__`, `CITATION.cff`, and the newest
-released `CHANGELOG.md` heading. All four values must agree. Tags and DOI
-records are immutable; releases are created only with maintainer authorization.
+Repositories declare a semantic or calendar version in `pyproject.toml`,
+the package and the changelog. The citation normally uses that same version.
+An unreleased Template export with a prior publication must preserve the
+published citation and date. Its publication records must verify the citation
+and Zenodo file hashes, the repository and the concept DOI. The intended
+manuscript version must still match the package. Tags and DOI records remain
+immutable. Releases require maintainer authorization.
 
 ## Relationship to the template meta-repo
 

@@ -23,7 +23,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--description", default=None)
     parser.add_argument("--private", action="store_true", help="treat as private repository (proprietary LICENSE, private publication block)")
     args = parser.parse_args(argv)
-    result = adopt(args.root, write=args.write, version=args.version, description=args.description, private=True if args.private else None)
+    try:
+        result = adopt(args.root, write=args.write, version=args.version, description=args.description, private=True if args.private else None)
+    except (OSError, ValueError) as error:
+        print(f"Adoption failed: {error}", file=sys.stderr)
+        return 2
     if args.as_json:
         print(json.dumps(result, indent=2, sort_keys=True))
     else:

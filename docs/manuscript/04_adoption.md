@@ -28,10 +28,17 @@ readers can find its documentation, API, changelog, and citation metadata in
 predictable places. The conformance report is machine-readable, enabling
 dashboards and regression tracking as the fleet grows.
 
+## Development versions and files
+
+Adoption uses a calendar date for a new public project that has no version.
+It records a development plan and leaves publication dates unset. A repository
+with different public terms needs its own citation before adoption. The
+adopter checks destination paths before writing and creates files exclusively.
+
 ## Private repositories
 
 Private repositories follow the same layout and checks so they can be promoted
 or mirrored later. Publication steps (public releases, DOIs, alphaXiv posting,
 and rendered-output publication) are disabled while a repository remains
-private. The structural contract is identical; only the distribution boundary
-differs.
+private. When the adopter creates a private license notice, it links the
+citation and CodeMeta records to that notice. The public default is Apache-2.0.
