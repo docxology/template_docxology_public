@@ -30,6 +30,26 @@ and the project uses [Calendar Versioning](https://calver.org/).
   publication-forbidden manuscript publication block; used for the docxology
   private-repository compliance campaign.
 
+## [2026.12.30] (planned)
+
+### Fixed
+
+- Keep the previous release citation for unreleased Template exports with
+  matching publication records. Detect development versions incorrectly
+  paired with a prior release date, even if the CFF version matches the package.
+  Ordinary repositories still require matching package and citation versions.
+- Start unversioned public projects on UTC CalVer. Keep generated notes
+  provisional and preserve declared versions, including build metadata.
+- Refuse unsafe adoption paths, conflicting visibility and ambiguous public
+  license metadata. Create missing files exclusively.
+- Require the render manifest to list the exact outputs for its formats.
+- Copy the complete standard files from the checkout or an explicit
+  `DOCXOLOGY_STANDARD_ROOT`. Reject missing assets and the old license stub.
+- Point private citation and CodeMeta records at the repository's license.
+- Check the bibliography, configuration and section list against the render
+  manifest alongside the section and output digests.
+- Report an error when a fleet path is invalid or contains no repositories.
+
 ## [2026.12.29] (planned)
 
 ### Changed

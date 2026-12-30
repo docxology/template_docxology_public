@@ -9,7 +9,7 @@ independent. A package update does not change the standard identifier.
 Docxology repositories use **Semantic Versioning** (`MAJOR.MINOR.PATCH`,
 optional `-prerelease`/`+build`) or **calendar versioning** (`YYYY.MM.DD` with
 optional `.N`, e.g. `2026.12.25.1`). The checker accepts either shape and
-requires the same value everywhere.
+requires the same value everywhere by default.
 
 ## Single source of truth
 
@@ -26,9 +26,49 @@ Check consistency:
 python scripts/check_versioning.py --root .
 ```
 
-The checker also verifies `CITATION.cff` carries `title`, `authors`, `license`,
-and `repository-code`, and warns when `CHANGELOG.md` lacks an `Unreleased`
-section.
+The checker also verifies that a public `CITATION.cff` carries `title`, `authors`,
+`license`, and `repository-code`. For a manuscript with `publication.visibility`
+set to `private`, a `license-url` can identify the repository's own terms.
+The checker warns when `CHANGELOG.md` lacks an `Unreleased` section.
+
+## Unreleased Template exports
+
+Cite the previous release while a new version is in development. For
+example, a project preparing `1.3.0` after publishing `1.2.3` should keep the
+citation for `1.2.3` and its verified release date. Replacing that version
+with `1.3.0` fails the historical check even though the package uses `1.3.0`.
+
+This rule applies only to Template exports with publication records and
+`publication.release_status: unreleased` plus a recorded
+`publication.last_published_version` in `docs/manuscript/config.yaml`.
+An unpublished first release must leave the citation undated. A first
+release without that history and an ordinary repository use the default
+version rule. The destination `docxology/template-pitch-deck` uses the
+Template project name `template_pitch_deck`. Other destinations must match
+the exported project name exactly. An explicit Template publisher with this release history still
+requires both manifests if they disappear. Either recognizable export record
+also requires the manuscript configuration. Deleting that evidence cannot make
+a development version on an old citation pass. The checker requires the
+following evidence.
+
+1. The package version matches `paper.version` and `publication.intended_version`.
+   The distinct `last_published_version` matches both the citation and
+   `.zenodo.json`. The citation carries a valid release date.
+2. `.template-export.json` (schema 2) and `.template-publication-tree.json`
+   (schema `template-publication-tree/1`) each pin the SHA-256 of the exact
+   `CITATION.cff` and `.zenodo.json` bytes. The publication tree also pins
+   the export record. Preserve these files byte for byte.
+3. The exported project and source path identify the same docxology Template
+   project as the publication destination, manuscript GitHub repository and
+   repository URL, and the CFF `repository-code`.
+4. The CFF DOI, manuscript concept DOI and Zenodo `isVersionOf` relation
+   identify the same Zenodo concept.
+
+These checks compare local records. A valid calendar date can still be the
+date of a metadata refresh. Compare the release tag and the version DOI
+deposit before restoring a citation. If either contradicts the pinned
+metadata, resolve the conflict with the publisher before changing the export.
+A passing check does not confirm the historical date or publisher identity.
 
 ## Changelog
 
@@ -37,7 +77,7 @@ Follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/):
 ```markdown
 ## [Unreleased]
 
-## [2026.12.29] (planned)
+## [2026.12.30] (planned)
 ### Added
 - …
 ### Fixed

@@ -17,13 +17,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_reference_repository_versions_are_consistent() -> None:
-    assert pyproject_version(ROOT) == "2026.12.29"
-    assert citation_version(ROOT) == "2026.12.29"
-    assert package_version(ROOT, "template_docxology_public") == ("template_docxology_public", "2026.12.29")
-    assert changelog_versions(ROOT)[0] == "2026.12.29"
+    assert pyproject_version(ROOT) == "2026.12.30"
+    assert citation_version(ROOT) == "2026.12.30"
+    assert package_version(ROOT, "template_docxology_public") == ("template_docxology_public", "2026.12.30")
+    assert changelog_versions(ROOT)[0] == "2026.12.30"
     result = check_versioning(ROOT)
     assert result["ok"] is True
-    assert result["version"] == "2026.12.29"
+    assert result["version"] == "2026.12.30"
 
 
 def test_version_shapes() -> None:
@@ -35,7 +35,7 @@ def test_version_shapes() -> None:
 
 def test_package_version_mismatch_fails(repo_copy: Path) -> None:
     init = repo_copy / "src" / "template_docxology_public" / "__init__.py"
-    init.write_text(init.read_text(encoding="utf-8").replace('__version__ = "2026.12.29"', '__version__ = "0.2.0"'), encoding="utf-8")
+    init.write_text(init.read_text(encoding="utf-8").replace('__version__ = "2026.12.30"', '__version__ = "0.2.0"'), encoding="utf-8")
     result = check_versioning(repo_copy)
     checks = {c["check"]: c for c in result["checks"]}
     assert checks["versioning.package"]["status"] == "fail"
@@ -44,9 +44,9 @@ def test_package_version_mismatch_fails(repo_copy: Path) -> None:
 
 def test_citation_and_changelog_mismatch_fail(repo_copy: Path) -> None:
     citation = repo_copy / "CITATION.cff"
-    citation.write_text(citation.read_text(encoding="utf-8").replace('version: "2026.12.29"', 'version: "0.9.9"'), encoding="utf-8")
+    citation.write_text(citation.read_text(encoding="utf-8").replace('version: "2026.12.30"', 'version: "0.9.9"'), encoding="utf-8")
     changelog = repo_copy / "CHANGELOG.md"
-    changelog.write_text(changelog.read_text(encoding="utf-8").replace("## [2026.12.29]", "## [0.0.9]"), encoding="utf-8")
+    changelog.write_text(changelog.read_text(encoding="utf-8").replace("## [2026.12.30]", "## [0.0.9]"), encoding="utf-8")
     checks = {c["check"]: c for c in check_versioning(repo_copy)["checks"]}
     assert checks["versioning.citation"]["status"] == "fail"
     assert checks["versioning.changelog.latest"]["status"] == "fail"
@@ -54,7 +54,7 @@ def test_citation_and_changelog_mismatch_fail(repo_copy: Path) -> None:
 
 def test_invalid_version_format_fails(repo_copy: Path) -> None:
     pyproject = repo_copy / "pyproject.toml"
-    pyproject.write_text(pyproject.read_text(encoding="utf-8").replace('version = "2026.12.29"', 'version = "v0.1"'), encoding="utf-8")
+    pyproject.write_text(pyproject.read_text(encoding="utf-8").replace('version = "2026.12.30"', 'version = "v0.1"'), encoding="utf-8")
     checks = {c["check"]: c for c in check_versioning(repo_copy)["checks"]}
     assert checks["versioning.format"]["status"] == "fail"
 
@@ -62,12 +62,12 @@ def test_invalid_version_format_fails(repo_copy: Path) -> None:
 def test_grouped_changelog_headings_are_ignored(repo_copy: Path) -> None:
     changelog = repo_copy / "CHANGELOG.md"
     text = changelog.read_text(encoding="utf-8").replace(
-        "## [2026.12.29] (planned)",
-        "## Study editions\n\n### [2026.12.29] (planned)\n\n## Python package\n\n### [0.1.0] - 2026-12-25",
+        "## [2026.12.30] (planned)",
+        "## Study editions\n\n### [2026.12.30] (planned)\n\n## Python package\n\n### [0.1.0] - 2026-12-25",
     )
     changelog.write_text(text, encoding="utf-8")
     versions = changelog_versions(repo_copy)
-    assert versions == ["2026.12.29", "0.1.0", "0.1.0"]
+    assert versions == ["2026.12.30", "0.1.0", "2026.12.29", "0.1.0"]
     assert check_versioning(repo_copy)["ok"] is True
 
 
@@ -96,8 +96,8 @@ def test_dynamic_setuptools_attr_version_is_read(tmp_path: Path) -> None:
 def test_dual_release_lines_accept_declared_version(repo_copy: Path) -> None:
     changelog = repo_copy / "CHANGELOG.md"
     text = changelog.read_text(encoding="utf-8").replace(
-        "## [2026.12.29] (planned)",
-        "## Study editions\n\n### [2026.12.29] (planned)\n\n## Python package\n\n### [0.1.0] - 2026-12-25",
+        "## [2026.12.30] (planned)",
+        "## Study editions\n\n### [2026.12.30] (planned)\n\n## Python package\n\n### [0.1.0] - 2026-12-25",
     )
     changelog.write_text(text, encoding="utf-8")
     assert check_versioning(repo_copy)["ok"] is True
@@ -108,3 +108,11 @@ def test_missing_unreleased_section_is_warning(repo_copy: Path) -> None:
     changelog.write_text(changelog.read_text(encoding="utf-8").replace("## [Unreleased]\n", ""), encoding="utf-8")
     checks = {c["check"]: c for c in check_versioning(repo_copy)["checks"]}
     assert checks["versioning.changelog.unreleased"]["status"] == "warn"
+
+
+def test_public_citation_requires_license_identifier(repo_copy: Path) -> None:
+    citation = repo_copy / "CITATION.cff"
+    text = citation.read_text(encoding="utf-8").replace("license: Apache-2.0", "license-url: https://example.org/LICENSE")
+    citation.write_text(text, encoding="utf-8")
+    checks = {c["check"]: c for c in check_versioning(repo_copy)["checks"]}
+    assert checks["versioning.citation.license"]["status"] == "fail"

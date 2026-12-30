@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -52,8 +53,6 @@ def test_fleet_command(tmp_path: Path, repo_copy: Path, capsys: pytest.CaptureFi
 
 
 def test_scripts_run_from_checkout() -> None:
-    import subprocess
-
     completed = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "check_versioning.py"), "--root", str(ROOT)],
         capture_output=True,
@@ -61,5 +60,34 @@ def test_scripts_run_from_checkout() -> None:
         check=False,
     )
     assert completed.returncode == 0, completed.stderr
-    assert "version=2026.12.29" in completed.stdout
-    assert __version__ == "2026.12.29"
+    assert "version=2026.12.30" in completed.stdout
+    assert __version__ == "2026.12.30"
+
+
+@pytest.mark.parametrize(
+    "kind,message",
+    [("missing", "fleet directory does not exist"), ("file", "not a fleet directory"), ("empty", "no repositories found")],
+)
+def test_both_fleet_commands_reject_invalid_targets(
+    tmp_path: Path, kind: str, message: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    target = tmp_path / "fleet"
+    if kind == "file":
+        target.touch()
+    elif kind == "empty":
+        (target / "unrelated").mkdir(parents=True)
+    assert main(["audit", "--fleet", str(target), "--json"]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert message in captured.err and str(target) in captured.err
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "check_compliance.py"), "--fleet", str(target)],
+        text=True,
+        capture_output=True,
+        check=False,
+        timeout=15,
+    )
+    assert result.returncode == 2
+    assert not result.stdout
+    assert message in result.stderr and str(target) in result.stderr
+    assert "Traceback" not in result.stderr

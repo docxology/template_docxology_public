@@ -47,6 +47,16 @@ manuscript:
 
 versioning:
   scheme: semver-or-calver
+  citation:
+    default: match-package-version
+    unreleased_template_export_with_previous_release:
+      version: publication.last_published_version
+      development: publication.intended_version
+      records:
+        - docs/manuscript/config.yaml
+        - .template-export.json
+        - .template-publication-tree.json
+        - .zenodo.json
   sources:
     - pyproject.toml
     - CITATION.cff

@@ -10,7 +10,7 @@ authors:
 repository-code: "https://github.com/docxology/template_docxology_public"
 url: "https://github.com/docxology/template_docxology_public"
 license: Apache-2.0
-version: "2026.12.29"
+version: "2026.12.30"
 # Version 0.1.0 was released on 2026-12-25. Set date-released when this version ships.
 keywords:
   - docxology

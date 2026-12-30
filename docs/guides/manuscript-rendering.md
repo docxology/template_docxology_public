@@ -72,9 +72,12 @@ produces identical Markdown/HTML hashes.
 python scripts/render_manuscript.py --root . --check
 ```
 
-`--check` validates sources and verifies that the render manifest's source and
-output digests still match the files on disk. It fails if a section changed
-after the last render, if an output is missing, or if the manifest is absent.
+`--check` validates the source documents and compares the current section list
+with the manifest. It verifies SHA-256 digests for `config.yaml`,
+`references.bib`, each section and each recorded output. Missing input digests,
+changed inputs, missing outputs and an absent manifest fail verification.
+Re-render after changes to the bibliography, metadata or section order.
+The repository audit reports render freshness as a recommendation.
 
 ## Relation to `docxology/template`
 

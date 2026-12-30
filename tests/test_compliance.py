@@ -103,3 +103,11 @@ def json_loads(text: str) -> dict:
     import json
 
     return json.loads(text)
+
+
+def test_legacy_license_stub_fails_required_check(repo_copy: Path) -> None:
+    (repo_copy / "LICENSE").write_text("Apache License, Version 2.0\n", encoding="utf-8")
+    report = audit_repo(repo_copy)
+    assert report["ok"] is False
+    by_id = {c["id"]: c for c in report["checks"]}
+    assert by_id["files.required.LICENSE"]["status"] == "fail"

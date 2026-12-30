@@ -2,12 +2,15 @@
 
 The docxology fleet accepts Semantic Versioning (``MAJOR.MINOR.PATCH``) or a
 date-based calendar version (``YYYY.MM.DD`` with an optional ``.N`` suffix).
-Every repository must declare one version consistently in:
+Development metadata normally shares one version across:
 
 * ``pyproject.toml`` -> ``[project].version``
 * the package ``__version__`` (``src/<package>/__init__.py``)
 * ``CITATION.cff`` -> ``version``
-* ``CHANGELOG.md`` -> newest released heading
+* ``CHANGELOG.md`` -> numbered release heading
+
+Unreleased Template exports with a recorded prior release must retain that
+release’s pinned citation. The package and intended manuscript version must agree.
 """
 
 from __future__ import annotations
@@ -15,6 +18,11 @@ from __future__ import annotations
 import re
 import tomllib
 from pathlib import Path
+
+import yaml
+
+from .export_citation import check_export_citation
+from .manuscript import load_config
 
 VERSION_PATTERN = re.compile(
     r"^(?:\d{4}\.\d{1,2}\.\d{1,2}(?:\.\d+)?|\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$"
@@ -33,7 +41,7 @@ def _check(name: str, level: str, ok: bool, detail: str) -> dict[str, str]:
 
 def is_valid_version(version: str | None) -> bool:
     """Return True when *version* is SemVer- or CalVer-shaped."""
-    return bool(version and VERSION_PATTERN.match(version))
+    return bool(version and VERSION_PATTERN.fullmatch(version))
 
 
 def _version_from_file(path: Path) -> str | None:
@@ -104,10 +112,25 @@ def citation_fields(root: Path) -> dict[str, bool]:
     if not path.is_file():
         return {"title": False, "authors": False, "license": False, "repository-code": False}
     text = path.read_text(encoding="utf-8")
+    has_license = bool(re.search(r"^license:\s*\S", text, re.MULTILINE))
+    if not has_license:
+        # Only a private publication can cite its own license file instead of an SPDX identifier.
+        try:
+            publication = load_config(root).get("publication")
+            fields = yaml.safe_load(text)
+        except (OSError, ValueError, yaml.YAMLError):
+            publication = fields = None
+        if isinstance(publication, dict) and publication.get("visibility") == "private" and isinstance(fields, dict):
+            repo = fields.get("repository-code")
+            has_license = bool(
+                isinstance(repo, str)
+                and re.fullmatch(r"https://github[.]com/docxology/[A-Za-z0-9_.-]+", repo)
+                and fields.get("license-url") == f"{repo}/blob/HEAD/LICENSE"
+            )
     return {
         "title": bool(re.search(r"^title:\s*\S", text, re.MULTILINE)),
         "authors": bool(re.search(r"^authors:\s*$", text, re.MULTILINE)),
-        "license": bool(re.search(r"^license:\s*\S", text, re.MULTILINE)),
+        "license": has_license,
         "repository-code": bool(re.search(r"^repository-code:\s*\S", text, re.MULTILINE)),
     }
 
@@ -171,7 +194,10 @@ def check_versioning(root: Path, package: str | None = None) -> dict[str, object
         checks.append(_check("versioning.package", "recommended", False, "no src/<package>/__init__.py found"))
 
     cited = citation_version(root)
-    checks.append(_check("versioning.citation", "required", cited == recorded, f"CITATION.cff version: {cited!r}"))
+    verdict = check_export_citation(root, recorded, cited, VERSION_PATTERN)
+    if verdict is None:
+        verdict = (cited == recorded, f"CITATION.cff version: {cited!r}")
+    checks.append(_check("versioning.citation", "required", *verdict))
     fields = citation_fields(root)
     for key, present in fields.items():
         checks.append(_check(f"versioning.citation.{key}", "required", present, f"CITATION.cff field {key!r}"))

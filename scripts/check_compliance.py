@@ -23,7 +23,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.fleet:
-        reports = audit_fleet(args.fleet)
+        try:
+            reports = audit_fleet(args.fleet)
+        except OSError as error:
+            print(f"Fleet audit failed: {error}", file=sys.stderr)
+            return 2
         if args.as_json:
             print(json_dump(reports))
         else:

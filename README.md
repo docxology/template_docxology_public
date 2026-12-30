@@ -10,7 +10,7 @@ It is aligned with the [docxology/template](https://github.com/docxology/templat
 manuscript-rendering and research-codebase meta-repo and is itself a working,
 tested exemplar.
 
-- **Version:** 2026.12.29 (see [`CHANGELOG.md`](CHANGELOG.md) and [`CITATION.cff`](CITATION.cff))
+- **Version:** 2026.12.30 (see [`CHANGELOG.md`](CHANGELOG.md) and [`CITATION.cff`](CITATION.cff))
 - **License:** Apache-2.0 (see [`LICENSE`](LICENSE))
 - **Standard:** `docxology-public-repository-standard` 0.1.0
 - **Citation:** [`CITATION.cff`](CITATION.cff)
@@ -50,7 +50,7 @@ Or use the convenience wrapper: `./run.sh all`.
 .
 ├── README.md                 front door with docs, tests, license, citation signals
 ├── LICENSE                   Apache-2.0
-├── CITATION.cff              CFF 1.2.0 metadata, version 2026.12.29
+├── CITATION.cff              CFF 1.2.0 metadata, version 2026.12.30
 ├── CHANGELOG.md              Keep a Changelog + CalVer
 ├── AGENTS.md                 working rules for human and AI contributors
 ├── CONTRIBUTING.md           contribution and review expectations
@@ -80,17 +80,18 @@ Or use the convenience wrapper: `./run.sh all`.
 ## Using the conformance checker on another docxology repository
 
 ```bash
-# Markdown report
-python scripts/check_compliance.py --root /Volumes/GitVault/Username/docxology/Public/<repo> --json
+# JSON report
+python scripts/check_compliance.py --root ../repositories/example --json
 
 # Fleet-style audit over repository checkouts directly under a directory
-python scripts/check_compliance.py --fleet /Volumes/GitVault/Username/docxology/Public
+python scripts/check_compliance.py --fleet ../repositories
 ```
 
 The checker reads the target repository's `compliance_profile.yaml` when
 present and otherwise applies the default profile from
 [`docs/repository-standard.md`](docs/repository-standard.md). Exit code 0 means
-every **required** check passed; recommended checks are reported as warnings.
+every **required** check passed. Recommended checks are reported as warnings.
+A missing fleet directory or a directory without repositories exits with code 2.
 
 ## Relationship to `docxology/template`
 
@@ -113,6 +114,8 @@ This package uses [calendar versioning](https://calver.org/) (`YYYY.MM.DD[.N]`).
 The checker continues to support historical SemVer metadata. The
 version is declared consistently in `pyproject.toml`, the package `__version__`,
 `CITATION.cff`, and the newest numbered `CHANGELOG.md` heading.
+An unreleased Template export with a recorded prior release must preserve
+[the published citation](docs/guides/versioning-and-releases.md#unreleased-template-exports).
 
 ## License and citation
 

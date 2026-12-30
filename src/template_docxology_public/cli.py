@@ -52,7 +52,11 @@ def main(argv: list[str] | None = None) -> int:
             report = audit_repo(args.root, args.package)
             print(json_dump(report) if args.as_json else format_markdown(report))
             return 0 if report["ok"] else 1
-        reports = audit_fleet(args.fleet)
+        try:
+            reports = audit_fleet(args.fleet)
+        except OSError as error:
+            print(f"Fleet audit failed: {error}", file=sys.stderr)
+            return 2
         if args.as_json:
             print(json_dump(reports))
         else:

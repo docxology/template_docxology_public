@@ -1,5 +1,9 @@
 # Verification and conformance
 
+The render manifest must include the combined Markdown file and every
+requested HTML or PDF output, except an explicitly skipped PDF. Verification
+checks the exact file set and the digest of each output.
+
 Conformance is checked by executable code rather than asserted in prose. The
 reference implementation provides four complementary mechanisms.
 
@@ -13,21 +17,25 @@ signals, and version consistency. Recommended checks report warnings for
 optional metadata, release notes, manuscript rendering freshness, and CI
 coverage of the manuscript. The command exits zero only when all required
 checks pass; `--json` emits a structured report suitable for fleet dashboards,
-and `--fleet <dir>` audits every repository checkout under a directory.
+and `--fleet <dir>` audits the immediate child repositories. A missing directory
+or a directory without repositories produces an error.
 
 ## Manuscript verification
 
 `scripts/render_manuscript.py --root . --formats md,html` validates and renders
-the manuscript. `--check` re-validates sources and confirms that the rendered
-outputs on disk match the SHA-256 digests in `output/manuscript/render_manifest.json`.
-A changed section, missing output, or absent manifest fails the check.
+the manuscript. `--check` compares the configured sections with the manifest
+and verifies the SHA-256 digests of the configuration, bibliography, sections
+and rendered outputs in `output/manuscript/render_manifest.json`. A stale input,
+missing output or absent manifest fails the check.
 
 ## Version verification
 
 `scripts/check_versioning.py --root .` checks that the version is SemVer or
 CalVer shaped, matches across `pyproject.toml`, the package `__version__`,
-`CITATION.cff`, and the newest `CHANGELOG.md` release heading, and that
-required citation fields are present.
+and a numbered `CHANGELOG.md` heading. The check also requires the citation
+fields. For unreleased Template exports with a prior release it verifies
+the pinned historical citation. Other repositories must use the package
+version in the citation.
 
 ## Test suite and continuous integration
 

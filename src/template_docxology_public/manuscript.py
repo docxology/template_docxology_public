@@ -83,6 +83,12 @@ def _listed_files(root: Path, config: dict[str, object]) -> tuple[list[str], lis
 
 def validate_manuscript(root: Path) -> list[dict[str, str]]:
     """Validate the manuscript layout and sources; return check records."""
+    checks, _ = _validate_sources(root)
+    return checks
+
+
+def _validate_sources(root: Path) -> tuple[list[dict[str, str]], list[str]]:
+    """Return validation results and the section paths allowed by the current config."""
     root = Path(root).resolve()
     base = manuscript_dir(root)
     checks: list[dict[str, str]] = []
@@ -102,12 +108,12 @@ def validate_manuscript(root: Path) -> list[dict[str, str]]:
         )
     )
     if not config_path.is_file():
-        return checks
+        return checks, []
     try:
         config = load_config(root)
     except (OSError, ValueError, yaml.YAMLError) as error:
         checks.append(_check("manuscript.config.parse", "required", False, f"cannot parse config.yaml: {error}"))
-        return checks
+        return checks, []
 
     paper = config.get("paper")
     paper = paper if isinstance(paper, dict) else {}
@@ -163,7 +169,7 @@ def validate_manuscript(root: Path) -> list[dict[str, str]]:
             str(MANUSCRIPT_DIR / "figures"),
         )
     )
-    return checks
+    return checks, names
 
 
 def _pandoc() -> str | None:
@@ -320,7 +326,7 @@ def render_manuscript(
 def check_manuscript(root: Path, output_dir: Path | None = None) -> list[dict[str, str]]:
     """Validate sources and verify the rendered output against its manifest."""
     root = Path(root).resolve()
-    checks = validate_manuscript(root)
+    checks, names = _validate_sources(root)
     out = (Path(output_dir) if output_dir else root / DEFAULT_OUTPUT_DIR).resolve()
     manifest_path = out / "render_manifest.json"
     if not manifest_path.is_file():
@@ -331,11 +337,45 @@ def check_manuscript(root: Path, output_dir: Path | None = None) -> list[dict[st
     except json.JSONDecodeError as error:
         checks.append(_check("manuscript.render.manifest", "required", False, f"invalid manifest: {error}"))
         return checks
+    if not isinstance(manifest, dict):
+        checks.append(_check("manuscript.render.manifest", "required", False, "expected a JSON object"))
+        return checks
+
     base = manuscript_dir(root)
-    sources = manifest.get("sources") or {}
-    stale = [name for name, digest in sources.items() if not (base / name).is_file() or _sha256(base / name) != digest]
-    checks.append(_check("manuscript.render.sources", "required", not stale, ", ".join(stale) or "sources match manifest"))
-    outputs = manifest.get("outputs") or {}
-    bad = [name for name, digest in outputs.items() if not (out / name).is_file() or _sha256(out / name) != digest]
+    for key, filename in (("bibliography", "references.bib"), ("config", "config.yaml")):
+        source = base / filename
+        matches = source.is_file() and _sha256(source) == manifest.get(key)
+        detail = f"{filename} matches manifest" if matches else f"{filename} or its recorded digest is missing or stale"
+        checks.append(_check(f"manuscript.render.{key}", "required", matches, detail))
+
+    sources = manifest.get("sources")
+    if not isinstance(sources, dict) or not names or set(sources) != set(names):
+        checks.append(_check("manuscript.render.sources", "required", False, "source list differs from config.yaml"))
+    else:
+        stale = [name for name in names if not (base / name).is_file() or _sha256(base / name) != sources[name]]
+        checks.append(_check("manuscript.render.sources", "required", not stale, ", ".join(stale) or "sources match manifest"))
+    outputs = manifest.get("outputs")
+    formats = manifest.get("formats")
+    skipped = manifest.get("skipped")
+    valid = (
+        isinstance(formats, list)
+        and all(fmt in ("md", "html", "pdf") for fmt in formats)
+        and (skipped == [] or (skipped == ["pdf"] and "pdf" in formats))
+    )
+    if not valid or not isinstance(outputs, dict):
+        checks.append(_check("manuscript.render.outputs", "required", False, "invalid formats or output map"))
+        return checks
+    expected = {"_combined_manuscript.md"}
+    if "html" in formats:
+        expected.add("manuscript.html")
+    if "pdf" in formats and "pdf" not in skipped:
+        expected.add("manuscript.pdf")
+    if set(outputs) != expected:
+        checks.append(_check("manuscript.render.outputs", "required", False, "output list differs from requested formats"))
+        return checks
+    bad = [
+        name for name, digest in outputs.items()
+        if (out / name).is_symlink() or not (out / name).is_file() or _sha256(out / name) != digest
+    ]
     checks.append(_check("manuscript.render.outputs", "required", not bad, ", ".join(bad) or "outputs match manifest"))
     return checks
