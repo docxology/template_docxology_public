@@ -3,7 +3,7 @@
   "@type": "SoftwareSourceCode",
   "name": "template_docxology_public",
   "description": "Reference public-repository standard for the docxology fleet: layout, docs, manuscript rendering, API docs, tests, versioning, CI, and conformance checks",
-  "version": "2026.12.30",
+  "version": "2027.01.02",
   "license": "https://spdx.org/licenses/Apache-2.0",
   "codeRepository": "https://github.com/docxology/template_docxology_public",
   "issueTracker": "https://github.com/docxology/template_docxology_public/issues",

@@ -30,6 +30,7 @@ import yaml
 
 MANUSCRIPT_DIR = Path("docs/manuscript")
 DEFAULT_OUTPUT_DIR = Path("output/manuscript")
+_RENDER_FORMATS = ("md", "html", "pdf")
 RENDER_SCHEMA = "docxology-manuscript-render/2"
 SOURCE_DATE_EPOCH = "1798156800"  # 2026-12-25T00:00:00Z, fixed for reproducible PDF dates
 _PLACEHOLDER = re.compile(r"\{\{[^{}]+\}\}|<<[A-Z][A-Z0-9_]+>>")
@@ -230,6 +231,10 @@ def render_manuscript(
     formats: tuple[str, ...] = ("md", "html", "pdf"),
 ) -> dict[str, object]:
     """Validate and render the manuscript; return the render manifest."""
+    requested = tuple(formats)
+    unknown = [format_name for format_name in requested if format_name not in _RENDER_FORMATS]
+    if unknown:
+        raise ValueError("unsupported manuscript formats: " + ", ".join(unknown))
     root = Path(root).resolve()
     checks = validate_manuscript(root)
     failures = [c for c in checks if c["status"] == "fail"]
@@ -254,7 +259,6 @@ def render_manuscript(
     renderers: dict[str, str] = {"md": "builtin-concat"}
     outputs: dict[str, str] = {"_combined_manuscript.md": _sha256(combined_path)}
     skipped: list[str] = []
-    requested = tuple(formats)
 
     if "html" in requested:
         html_path = out / "manuscript.html"
@@ -359,7 +363,7 @@ def check_manuscript(root: Path, output_dir: Path | None = None) -> list[dict[st
     skipped = manifest.get("skipped")
     valid = (
         isinstance(formats, list)
-        and all(fmt in ("md", "html", "pdf") for fmt in formats)
+        and all(fmt in _RENDER_FORMATS for fmt in formats)
         and (skipped == [] or (skipped == ["pdf"] and "pdf" in formats))
     )
     if not valid or not isinstance(outputs, dict):

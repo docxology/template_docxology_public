@@ -43,6 +43,33 @@ def test_version_and_manuscript_commands(capsys: pytest.CaptureFixture[str], tmp
     assert main(["manuscript", "check", "--root", str(ROOT), "--output-dir", str(tmp_path / "out")]) == 0
 
 
+def test_both_render_commands_reject_unknown_formats_before_writing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    output = tmp_path / "existing"
+    output.mkdir()
+    combined = output / "_combined_manuscript.md"
+    combined.write_bytes(b"previous output")
+    args = ["--root", str(ROOT), "--formats", "md,htlm", "--output-dir", str(output)]
+
+    assert main(["manuscript", "render", *args]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert "unsupported manuscript formats: htlm" in captured.err
+
+    completed = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "render_manuscript.py"), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=15,
+    )
+    assert completed.returncode == 2
+    assert "unsupported manuscript formats: htlm" in completed.stderr
+    assert combined.read_bytes() == b"previous output"
+    assert list(output.iterdir()) == [combined]
+
+
 def test_fleet_command(tmp_path: Path, repo_copy: Path, capsys: pytest.CaptureFixture[str]) -> None:
     fleet = tmp_path / "fleet"
     fleet.mkdir()
@@ -60,8 +87,8 @@ def test_scripts_run_from_checkout() -> None:
         check=False,
     )
     assert completed.returncode == 0, completed.stderr
-    assert "version=2026.12.30" in completed.stdout
-    assert __version__ == "2026.12.30"
+    assert "version=2027.01.02" in completed.stdout
+    assert __version__ == "2027.01.02"
 
 
 @pytest.mark.parametrize(

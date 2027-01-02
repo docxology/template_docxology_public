@@ -26,9 +26,9 @@ development version substituted into that record, and checks missing, malformed
 and contradictory evidence. It also exercises ordinary and first-release
 repositories without contacting a publication service.
 
-## Expected results (v2026.12.30)
+## Expected results (v2027.01.02)
 
-- `check_versioning`: `ok=True`, version `2026.12.30`.
+- `check_versioning`: `ok=True`, version `2027.01.02`.
 - `build_api_docs --check`: `docs/api/index.md is current`.
 - `render_manuscript`: writes `_combined_manuscript.md`, `manuscript.html`,
   and `render_manifest.json`. Request `--formats md,html,pdf` for a PDF and

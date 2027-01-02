@@ -10,7 +10,7 @@ It is aligned with the [docxology/template](https://github.com/docxology/templat
 manuscript-rendering and research-codebase meta-repo and is itself a working,
 tested exemplar.
 
-- **Version:** 2026.12.30 (see [`CHANGELOG.md`](CHANGELOG.md) and [`CITATION.cff`](CITATION.cff))
+- **Version:** 2027.01.02 (see [`CHANGELOG.md`](CHANGELOG.md) and [`CITATION.cff`](CITATION.cff))
 - **License:** Apache-2.0 (see [`LICENSE`](LICENSE))
 - **Standard:** `docxology-public-repository-standard` 0.1.0
 - **Citation:** [`CITATION.cff`](CITATION.cff)
@@ -50,7 +50,7 @@ Or use the convenience wrapper: `./run.sh all`.
 .
 ├── README.md                 front door with docs, tests, license, citation signals
 ├── LICENSE                   Apache-2.0
-├── CITATION.cff              CFF 1.2.0 metadata, version 2026.12.30
+├── CITATION.cff              CFF 1.2.0 metadata, version 2027.01.02
 ├── CHANGELOG.md              Keep a Changelog + CalVer
 ├── AGENTS.md                 working rules for human and AI contributors
 ├── CONTRIBUTING.md           contribution and review expectations
