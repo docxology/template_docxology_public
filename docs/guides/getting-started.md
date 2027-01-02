@@ -31,9 +31,12 @@ python -m pytest -q
 
 ## Audit another repository
 
+Set `repo_root` to the path of the checkout you want to audit.
+
 ```bash
-python scripts/check_compliance.py --root /Volumes/GitVault/Username/docxology/Public/<repo>
-python scripts/check_compliance.py --root /Volumes/GitVault/Username/docxology/Public/<repo> --json
+repo_root="/path/to/your checkout"
+python scripts/check_compliance.py --root "$repo_root"
+python scripts/check_compliance.py --root "$repo_root" --json
 ```
 
 The Markdown report lists required failures and recommended warnings. The JSON
