@@ -71,7 +71,11 @@ def main(argv: list[str] | None = None) -> int:
             return _print_checks(validate_manuscript(args.root))
         if args.action == "render":
             formats = tuple(item.strip() for item in args.formats.split(",") if item.strip())
-            manifest = render_manuscript(args.root, args.output_dir, formats=formats)
+            try:
+                manifest = render_manuscript(args.root, args.output_dir, formats=formats)
+            except (ValueError, RuntimeError) as error:
+                print(f"manuscript render failed: {error}", file=sys.stderr)
+                return 2
             print(json_dump(manifest))
             return 0
         return _print_checks(check_manuscript(args.root, args.output_dir))

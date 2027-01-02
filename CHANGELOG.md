@@ -30,6 +30,12 @@ and the project uses [Calendar Versioning](https://calver.org/).
   publication-forbidden manuscript publication block; used for the docxology
   private-repository compliance campaign.
 
+## [2027.01.02] (planned)
+
+### Fixed
+
+- Reject unknown manuscript render formats before writing any output.
+
 ## [2026.12.30] (planned)
 
 ### Fixed

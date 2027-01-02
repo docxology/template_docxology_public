@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "2026.12.30"
+__version__ = "2027.01.02"
 STANDARD_NAME = "docxology-public-repository-standard"
 STANDARD_VERSION = "0.1.0"
 SEVERITY_LEVELS = ("critical", "major", "medium", "minor", "ambitious")

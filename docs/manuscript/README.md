@@ -12,6 +12,9 @@ python scripts/render_manuscript.py --root . --formats md,html,pdf
 python scripts/render_manuscript.py --root . --check
 ```
 
+Use `--formats` with a comma-separated list of `md`, `html`, and `pdf`.
+An unknown format causes a usage error before any output is written.
+
 Outputs go to `output/manuscript/` (ignored by git):
 
 - `_combined_manuscript.md`
